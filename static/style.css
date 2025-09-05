@@ -1,0 +1,103 @@
+*{
+    margin: 0px;
+}
+
+#container, #panel{
+    border: 2px solid black;
+    margin: auto;
+    width: auto;
+    height: auto;
+    min-width: 80%; 
+    min-height: 550px; 
+    padding: 10px;
+    overflow: auto;
+}
+
+#panel{
+    width: 80%;
+    margin: auto;
+    height: 650px;
+}
+
+#admin_signup_panel{
+    width: 80%;
+    margin: auto;
+    height: 750px;
+}
+
+#infl_signup_panel{
+    width: 80%;
+    margin: auto;
+    height: 1000px;
+}
+#spon_signup_panel{
+    width: 80%;
+    margin: auto;
+    height: 950px;
+}
+#admin-input-form{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 600px;
+    border-radius: 20px;
+    height: 650px;
+}
+#infl-input-form{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 600px;
+    border-radius: 20px;
+    height: 900px;
+}
+#spon-input-form{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 600px;
+    border-radius: 20px;
+    height: 800px;
+}
+#login-form{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 600px;
+    border-radius: 20px;
+    height: 350px;
+}
+#input-form{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 600px;
+    border-radius: 20px;
+    height: 750px;
+}
+#buttons{
+    border: 1px solid blue;
+    margin: auto;
+    margin-top: 50px;
+    width: 400px;
+    border-radius: 20px;
+    height: 250px;
+    vertical-align: middle;
+}
+#infl_dash_table{
+    width:fit-content;
+    margin: auto;
+    height: 650px;
+    overflow: auto;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+#infl_dash_profile{
+    width:fit-content;
+    margin: auto;
+    height: 650px;
+    overflow: auto;
+    overflow-y: auto;
+    overflow-x: auto;
+}

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <title> Influencer Profile </title>
+</head>
+<body>
+    <div id="container"> 
+        <div id="panel">
+          <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+              <Label> Influencer Profile </Label>
+
+              <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                  <li class="nav-item">
+                    <a class="nav-link active float-end" aria-current="page" href="/logout"> Logout  </a>
+                    <a class="nav-link active float-end" aria-current="page" href="#"> Stats </a>
+                    <a class="nav-link active float-end" aria-current="page" href="/influencer/infl_dashboard_find/{{infl_info.id}}"> Find  </a>
+                    <a class="nav-link active float-end" aria-current="page" href="/influencer/infl_dashboard_profile/{{ infl_info.id }}"> Profile </a>
+                  </li>
+              </div>
+            </div>
+          </nav>
+          <div class="container">
+            <div class="row">
+              <div class="col-sm" id="infl_dash_profile">
+                <div class="container" align="left">
+                    <h4> Profile </h4>
+                    <br>
+                    <img src="C:\Users\dell\Desktop\th.jfif" class="rounded-circle" alt="User_Profile_Image">
+                    <br>
+                    <h5> User Name:</h5>  <i> <h6> {{ infl_info.user_name }} </h6> </i>
+                    <h5> Platform:</h5>  <i> <h6> {{ infl_info.platform }} </h6> </i>
+                    <h5> Followers:</h5> <i> <h6> {{ infl_info.followers }}  </h6> </i>
+                    <h5> Description:</h5> <i> <h6> {{infl_info.description }} </h6> </i>
+                    <h5>  <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editinflModal" data-val="{{ infl_info.platform }}#{{ infl_info.followers }}#{{ infl_info.niche }}#{{ infl_info.description }}"> Update Profile </button> </h5>
+                </div> 
+              </div>
+
+              <div class="col-sm" id="infl_dash_table">
+                <div class="container" align="right" width="60%">
+                  <h4 align="left"> Welcome {{ username }}</h4>
+                  <h6 align="left"> Active Campaigns - </h6>
+
+                  {% if acceptedadrequests %}
+                  <table class="table">
+                    <thead>
+                      <tr class="table-dark">
+                        <th scope="col"> Add-ID </th>
+                        <th scope="col"> Message </th>
+                        <th scope="col"> Requirements </th>
+                        <th scope="col"> Payments </th>
+                        <th scope="col">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for key,value in acceptedadrequests.items() %}
+                      <tr>
+                        <th scope="row"> {{ key }}</th>
+                        <td> {{ value[1] }}</td>
+                        <td> {{ value[2] }}</td>
+                        <td> {{ value[3] }}</td>
+                        <td> <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#viewAdModal" data-val="{{value[1]}}#{{value[2]}}#{{value[0]}}#{{value[3]}}"> View </button> </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                  {% else %}
+                  <h5 align="left"> No Active Add-Requests</h5>
+                  {% endif %}
+                  
+                  <br>
+                  <br>
+                  <h6 align="left"> New Requests- </h6>
+
+                  {% if pendingadrequests %}
+                  <table class="table" align="center">
+                    <thead>
+                      <tr class="table-dark">
+                        <th scope="col"> Add-ID </th>
+                        <th scope="col"> Message </th>
+                        <th scope="col"> Requirements </th>
+                        <th scope="col"> Payments </th>
+                        <th scope="col">Actions</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for key,value in pendingadrequests.items() %}
+                      <tr>
+                        <th scope="row"> {{ key }}</th>
+                        <td> {{ value[2] }}</td>
+                        <td> {{ value[3] }}</td>
+                        <td> {{ value[4] }}</td>
+                        <td>  <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#viewAdModal" data-val="{{value[2]}}#{{value[1]}}#{{value[0]}}#{{value[4]}}"> View </button> </td>
+                        <td>  <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#acceptrequestModal" data-val="{{value[2]}}#{{value[1]}}#{{value[0]}}#{{value[4]}}"> Accept </button></td>
+                        <td>  <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#negrequestModal" data-val="{{value[2]}}#{{value[1]}}#{{value[0]}}#{{value[4]}}"> Negotiate </button></td>
+                        <td>  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-val="{{value[2]}}"> Reject </button></td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                  {% else %}
+                  <h5 align="left"> No New Ad-Requests! </h5>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form action="/adrequest/view/{{infl_info.id}}" method="POST">
+            <div class="modal fade" id="viewAdModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel"> View Ad-Request </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <label for="camp_id" class="form-label">Campaign ID</label>
+                    <input type="text" class="form-control" name="camp_id" id="camp_id" readonly>
+                    <label for="message" class="form-label">Message</label>
+                    <input type="text" class="form-control" name="message" id="message" readonly>
+                    <label for="requirements" class="form-label">Requirements</label>
+                    <textarea class="form-control" name="requirements" id="requirements" rows="4" readonly></textarea>
+                    <label for="payment_amount" class="form-label">Payment</label>
+                    <input type="number" class="form-control" name="payment_amount" id="payment_amount" readonly>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <form action="/influencer/adrequest/acceptrequest/{{ infl_info.id }}" method="POST">
+            <div class="modal fade" id="acceptrequestModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel"> Accept Ad-Request </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+
+                    <input type="hidden" class="form-control" name="infl_id" id="infl_id" value="{{ infl_info.id }}" readonly>
+
+                    <label for="message" class="form-label">Message</label>
+                    <textarea class="form-control" name="message" id="message" rows="3" readonly></textarea>
+
+                    <label for="requirements" class="form-label">Requirements</label>
+                    <textarea class="form-control" name="requirements" id="accept_requirements" rows="3" readonly></textarea>
+
+                    <label for="camp_id" class="form-label">Campaign ID</label>
+                    <input type="text" class="form-control" name="camp_id" id="accept_camp_id" readonly>
+
+                    <label for="payment_amount" class="form-label">Payment Amount</label>
+                    <input type="number" class="form-control" name="payment_amount" id="payment_amount" readonly>
+
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary"> Accept</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+          
+
+          <form action="/influencer/adrequest/negotiaterequest/{{ infl_info.id }}" method="POST">
+            <div class="modal fade" id="negrequestModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel"> Negotiate Ad-Request </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+
+                    <input type="hidden" class="form-control" name="infl_id" id="infl_id" value="{{ infl_info.id }}" readonly>
+
+                    <label for="message" class="form-label">Message</label>
+                    <textarea class="form-control" name="message" id="message" rows="3" readonly></textarea>
+
+                    <label for="requirements" class="form-label">Requirements</label>
+                    <textarea class="form-control" name="requirements" id="accept_requirements" rows="3" readonly></textarea>
+
+                    <label for="camp_id" class="form-label">Campaign ID</label>
+                    <input type="text" class="form-control" name="camp_id" id="accept_camp_id" readonly>
+
+                    <label for="payment_amount" class="form-label">Payment Amount</label>
+                    <input type="number" class="form-control" name="payment_amount" id="payment_amount">
+
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary"> Send Negotiated Amount </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+
+          <form action="/influencer/adrequest/delete/{{ infl_info.id }}" method="POST">
+            <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel"> Reject Ad-Request </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <input type="hidden" class="form-control" name="infl_id" id="infl_id" value="{{ infl_info.id }}" readonly>
+                    
+                    <input type="hidden" class="form-control" name="message" id="message" readonly>
+                    <p>Are you sure you want to Reject this ad request?</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger"> Reject </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <script>
+            $("#viewAdModal").on("show.bs.modal", function(event){
+              var st = $(event.relatedTarget).data('val');
+              var values = st.split('#');
+              $(this).find('#message').val(values[0]);
+              $(this).find('#requirements').val(values[1]);
+              $(this).find('#camp_id').val(values[2]);
+              $(this).find('#payment_amount').val(values[3]);
+            });
+
+            $("#acceptrequestModal").on("show.bs.modal", function(event){
+              var st = $(event.relatedTarget).data('val');
+              var values = st.split('#');
+              $(this).find('#message').val(values[0]);
+              $(this).find('#accept_requirements').val(values[1]);
+              $(this).find('#accept_camp_id').val(values[2]);
+              $(this).find('#accept_payment_amount').val(values[3]);
+            });
+
+            $("#negrequestModal").on("show.bs.modal", function(event){
+              var st = $(event.relatedTarget).data('val');
+              var values = st.split('#');
+              $(this).find('#message').val(values[0]);
+              $(this).find('#accept_requirements').val(values[1]);
+              $(this).find('#accept_camp_id').val(values[2]);
+              $(this).find('#accept_payment_amount').val(values[3]);
+            });
+
+
+            $("#deleteModal").on("show.bs.modal", function(event){
+              var ad_id = $(event.relatedTarget).data('val');
+              $(this).find('#message').val(ad_id);
+            });
+          </script>
+
+<form action="/influencer/edit/{{ infl_info.id }}" method="POST">
+  <div class="modal fade" id="editinflModal" tabindex="-1" aria-labelledby="editinflLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editinflLabel"> Update  Profile </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+
+          
+          <label for="platform" class="form-label"> Platform </label>
+          <input type="text" class="form-control" name="platform" id="platform" >
+    
+          <label for="followers" class="form-label"> Followers </label>
+          <input type="number" class="form-control" name="followers" id="followers" >
+
+          <label for="niche" class="form-label"> Niche </label>
+          <textarea class="form-control" name="niche" id="niche" rows="4"></textarea>
+
+          <label for="description" class="form-label"> Description </label>
+          <textarea class="form-control" name="description" id="description" rows="4"></textarea>
+        </div>
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+</form>
+<script>
+  $("#editinflModal").on("show.bs.modal", function(event){
+      var st=$(event.relatedTarget).data('val');
+      var values=st.split('#');
+      $(this).find('#platform').val(values[0]);
+      $(this).find('#followers').val(values[1]);
+      $(this).find('#niche').val(values[2]);
+      $(this).find('#description').val(values[3]);
+  });
+</script>
+
+
+
+
+        </div>
+    </div>
+</body>
+</html>

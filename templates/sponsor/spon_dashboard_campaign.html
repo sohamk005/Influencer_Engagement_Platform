@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <title> Sponsor Dashboard </title>
+</head>
+<body>
+    <div id = "container"> 
+        <div id = "panel">
+          <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+              <Label> <h3> Welcome {{name}} </h3> </Label>
+
+              <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                  <li class="nav-item">
+                    <a class="nav-link active float-end" aria-current="page" href="/logout"> Logout  </a>
+                    <a class="nav-link active float-end" aria-current="page" href="#"> Stats </a>
+                    <a class="nav-link active float-end" aria-current="page" href="/sponsor/spon_dashboard_find/{{ id }}"> Find  </a>
+                    <a class="nav-link active float-end" aria-current="page" href="/sponsor/spon_dashboard_campaign/{{ id }}"> Campaigns  </a>
+                    <a class="nav-link active float-end" aria-current="page" href="/sponsor/spon_dashboard_profile/{{ id }}"> Profile  </a>
+
+                  </li>
+              </div>
+            </div>
+          </nav>
+
+          <!--Cards for Campaigns -->
+          {%if campaigns%}
+          <div class="container">
+            <div class="row">
+              {%for campaign in campaigns%}
+              <div class="col">
+                <!--Card1 in col-1 -->
+                <div class="card" style="width: 18rem;">
+                  <div class="card-body">
+                    <input type="hidden" name="camp_id" value="{{id}}">
+                    <h5 class="card-title">{{campaign.name}} 
+                      <a href="#" type="button" class="btn" id="edit_button" data-bs-toggle="modal" data-bs-target="#editCampaignModal" data-val="{{campaign.name}}#{{campaign.description}}#{{campaign.id}}#{{campaign.end_date}}#{{campaign.budget}}#{{campaign.visibility}}#{{campaign.goal}}"><img src="/static/img/edit1.jfif"></a>|
+                      <a href="#" type="button" class="btn" id="delete_button" data-bs-toggle="modal" data-bs-target="#deleteCampaignModal" data-val="{{campaign.name}}#{{campaign.description}}#{{campaign.id}}#{{campaign.end_date}}#{{campaign.budget}}#{{campaign.visibility}}#{{campaign.goal}}"><img src="/static/img/delete1.jfif">
+                    </a></h5>
+                    <br>
+                    <br>
+                    <p class="card-text">{{campaign.description}}</p>
+                    {%if campaign.add_requests%}
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th scope="col"> ID </th>
+                          <th scope="col"> Message </th>
+                          <th scope="col"> Action </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                      {% for add in campaign.add_requests %}
+                        <tr>
+                          <td>{{add.id}}</td>
+                          <td>{{add.message}}</td>
+                          <td>
+                            <a href="#" type="button" id="btn_edit_button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#editAdModal" data-val="{{add.id}}#{{add.message}}#{{add.requirements}}#{{add.payment_amount}}#{{add.status}}#{{campaign.id}}">Edit</a>
+                            <a href="#" type="button" id="btn_delete_button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#deleteAdModal" data-val="{{add.id}}#{{add.message}}#{{add.requirements}}#{{add.payment_amount}}#{{add.status}}#{{campaign.id}}">Delete</a>
+                          </td>
+                        </tr>
+                      {%endfor%}
+                      </tbody>
+                    </table>
+                    {%else%}
+                    <p> No Ad-Requests Created in the Campaign </p>
+                    {%endif%}
+                    <a href="#" type="button" id="btn_add_button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#addAdModal" data-val="{{campaign.id}}">New</a> 
+                  </div>
+                </div>
+              </div>
+              {%endfor%}
+            {%else%}
+              <div><h3> No Campaigns are available to you! </h3></div>
+            
+          
+       
+             {%endif%}
+  
+              <div class="d-flex justify-content-md-center">
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCampaignModal" data-val="">+New Campaign</button>
+              </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Add Campaign Modal -->
+<form action="/campaign/add/{{id}}" method="POST">
+  <div class="modal fade" id="addCampaignModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel"> New Campaign </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+
+          <input type="text" class="form-control" name="camp_id" id="camp_id" readonly>
+          
+          <label for="name" class="form-label"> Name </label>
+          <input type="text" class="form-control" name="name" id="name">
+          <label for="description" class="form-label"> Description </label>
+          <textarea class="form-control" name="description" id="description" rows="4"></textarea>
+          <label for="end_date" class="form-label"> End Date</label>
+          <input type="date" class="form-control" name="end_date" id="end_date">
+          <label for="budget" class="form-label"> Budget </label>
+          <input type="number" class="form-control" name="budget" id="budget">
+
+          <div>
+            <input type="checkbox" id="visibility" name="visibility" value=1>
+            <label for="visibility"> Make Private Campaign </label>
+          </div>
+
+          <label for="goal" class="form-label"> Goals </label>
+          <textarea class="form-control" name="goal" id="goal" rows="4"></textarea>
+        </div>
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+  </form>
+
+<!-- Edit Campaign Modal -->
+<form action="/campaign/edit/{{id}}" method="POST">
+  <div class="modal fade" id="editCampaignModal" tabindex="-1" aria-labelledby="editCampaignLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editCampaignLabel"> Edit Campaign </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+
+          <input type="text" class="form-control" name="camp_id" id="camp_id"  readonly>
+          
+          <label for="name" class="form-label"> Name </label>
+          <input type="text" class="form-control" name="name" id="name" readonly>
+          <label for="description" class="form-label"> Description </label>
+          <textarea class="form-control" name="description" id="description" rows="4"></textarea>
+          <label for="end_date" class="form-label"> End Date</label>
+          <input type="date" class="form-control" name="end_date" id="end_date" >
+          <label for="budget" class="form-label"> Budget </label>
+          <input type="number" class="form-control" name="budget" id="budget" >
+
+          <div>
+            <input type="checkbox" id="visibility" name="visibility" value=1>
+            <label for="visibility"> Make Private Campaign </label>
+          </div>
+
+          <label for="goal" class="form-label"> Goals </label>
+          <textarea class="form-control" name="goal" id="goal" rows="4"></textarea>
+        </div>
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+</form>
+<script>
+  $("#editCampaignModal").on("show.bs.modal", function(event){
+      var st=$(event.relatedTarget).data('val');
+      var values=st.split('#');
+      $(this).find('#name').val(values[0]);
+      $(this).find('#description').val(values[1]);
+      $(this).find('#camp_id').val(values[2]);
+      $(this).find('#end_date').val(values[3]);
+      $(this).find('#budget').val(values[4]);
+      var chk_val=(values[5]==1);
+      $(this).find('#visibility').prop('checked',chk_val);
+      $(this).find('#goal').val(values[6]);
+  });
+</script>
+
+  
+  
+  
+  
+  
+  <!-- Delete Campaign Modal -->
+<form action="/campaign/delete/{{id}}" method="POST">
+  <div class="modal fade" id="deleteCampaignModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel"> Delete Campaign?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+          
+        <div class="modal-body">
+
+          <input type="text" class="form-control" name="camp_id" id="camp_id"  readonly>
+
+          <label for="name" class="form-label"> Name </label>
+          <input type="text" class="form-control" name="name" id="name" readonly>
+
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" name="description" id="description" rows="4" readonly></textarea>
+
+          <label for="end_date" class="form-label"> End Date</label>
+          <input type="date" class="form-control" name="end_date" id="end_date" readonly>
+
+          <label for="budget" class="form-label"> Budget </label>
+          <input type="number" class="form-control" name="budget" id="budget" readonly>
+
+          <div>
+            <input type="checkbox" id="visibility" name="visibility" value=1 readonly>
+            <label for="visibility"> Make Private Campaign </label>
+          </div>
+
+          <label for="goal" class="form-label"> Goals </label>
+          <textarea class="form-control" name="goal" id="goal" rows="4" readonly></textarea>
+        </div>
+    
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </div>
+        
+        </div>
+      </div>
+    </div>
+  </form>
+<script>
+  $("#deleteCampaignModal").on("show.bs.modal", function(event){
+        var st=$(event.relatedTarget).data('val');
+        var values=st.split('#');
+        $(this).find('#name').val(values[0]);
+        $(this).find('#description').val(values[1]);
+        $(this).find('#camp_id').val(values[2]);
+        $(this).find('#end_date').val(values[3]);
+        $(this).find('#budget').val(values[4]);
+        var chk_val=(values[5]==1);
+        $(this).find('#visibility').prop('checked',chk_val);
+        $(this).find('#goal').val(values[6]);
+      });
+</script>
+  <!--End of Modals for Campaigns-->
+
+  <!--Modal for Add Ad-request -->
+<form action="/adrequest/add/{{id}}" method="POST">
+  <div class="modal fade" id="addAdModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">New Ad-request </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <input type="text" class="form-control" name="camp_id" id="camp_id" readonly>
+          <input type="text" class="form-control" name="infl_id" id="infl_id" readonly>
+
+          <input type="text" class="form-control" name="add_id" id="add_id" readonly>
+          
+          <label for="mesage" class="form-label"> Message </label>
+          <input type="text" class="form-control" name="message" id="message">
+          <label for="requirements" class="form-label"> Requirements </label>
+          <textarea class="form-control" name="requirements" id="requirements" rows="4"></textarea>
+          <label for="payment_amount" class="form-label"> Payment </label>
+          <input type="number" class="form-control" name="payment_amount" id="payment_amount">
+          <div>
+            <input type="checkbox" id="status" name="status" value=1 >
+            <label for="status"> Mark as Completed? </label>
+          </div>
+
+        </div>
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+  </form>
+  <script>
+    $("#addAdModal").on("show.bs.modal", function(event){
+        var st=$(event.relatedTarget).data('val');
+        $(this).find('#camp_id').val(st);
+      });
+  </script>
+
+<!--Modal for Edit Ad  /adrequest/edit/{{id}}  -->
+<form action="/adrequest/edit/{{ id }}" method="POST">
+  <div class="modal fade" id="editAdModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Edit Ad-Request </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <input type="text" class="form-control" name="camp_id" id="camp_id" readonly>
+          <input type="text" class="form-control" name="infl_id" id="infl_id" readonly>
+
+          <input type="text" class="form-control" name="add_id" id="add_id" readonly>
+
+          <label for="mesage" class="form-label" > Message </label>
+          <input type="text" class="form-control" name="message" id="message">
+
+          <label for="requirements" class="form-label"> Requirements </label>
+          <textarea class="form-control" name="requirements" id="requirements" rows="4"></textarea>
+
+          <label for="payment_amount" class="form-label"> Payment </label>
+          <input type="number" class="form-control" name="payment_amount" id="payment_amount">
+
+          <div>
+            <input type="checkbox" id="status" name="status" value=1 >
+            <label for="status"> Mark as Completed? </label>
+          </div>
+
+          </div>
+        
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary"> Update </button>
+        </div>
+      
+      </div>
+    </div>
+    </div>
+</form>
+<script>
+  $("#editAdModal").on("show.bs.modal", function(event){
+    var st=$(event.relatedTarget).data('val');
+    var values=st.split('#');
+    $(this).find('#add_id').val(values[0]);
+    $(this).find('#message').val(values[1]);
+    $(this).find('#requirements').val(values[2]);
+    $(this).find('#payment_amount').val(values[3]);
+    var chk_val=(values[4]==1);
+    $(this).find('#status').prop('checked',chk_val);
+    $(this).find('#camp_id').val(values[5]);
+  });
+  </script>
+<!--End of edit add-request  modal-->
+
+<!--Delete Add_Request modal start-->
+<form action="/adrequest/delete/{{id}}" method="POST">
+  <div class="modal fade" id="deleteAdModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Delete Ad-Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <input type="text" class="form-control" name="camp_id" id="camp_id" readonly>
+          <input type="text" class="form-control" name="infl_id" id="infl_id" readonly>
+
+          <input type="text" class="form-control" name="add_id" id="add_id" readonly>
+
+          <label for="mesage" class="form-label" > Message </label>
+          <input type="text" class="form-control" name="message" id="message" readonly>
+
+          <label for="requirements" class="form-label"> Requirements </label>
+          <textarea class="form-control" name="requirements" id="requirements" rows="4" readonly></textarea>
+
+          <label for="payment_amount" class="form-label"> Payment </label>
+          <input type="number" class="form-control" name="payment_amount" id="payment_amount" readonly>
+
+          <div>
+            <input type="checkbox" id="status" name="status" value=1 >
+            <label for="status"> Mark as Completed? </label>
+          </div>
+       
+    
+        </div>
+  
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+  </form>
+  <script>
+    $("#deleteAdModal").on("show.bs.modal", function(event){
+      var st=$(event.relatedTarget).data('val');
+      var values=st.split('#');
+      $(this).find('#add_id').val(values[0]);
+      $(this).find('#message').val(values[1]);
+      $(this).find('#requirements').val(values[2]);
+      $(this).find('#payment_amount').val(values[3]);
+      var chk_val=(values[4]==1);
+      $(this).find('#status').prop('checked',chk_val);
+      $(this).find('#camp_id').val(values[5]);
+    });
+  </script>
+
+</body>
+</html>
